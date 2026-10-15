@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AgendamentoConfiguracao } from './agendamento-configuracao';
+import { AutoComplete } from './auto-complete';
 
-describe('AgendamentoConfiguracao', () => {
-  let component: AgendamentoConfiguracao;
-  let fixture: ComponentFixture<AgendamentoConfiguracao>;
+describe('AutoComplete', () => {
+  let component: AutoComplete;
+  let fixture: ComponentFixture<AutoComplete>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AgendamentoConfiguracao],
+      imports: [AutoComplete],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AgendamentoConfiguracao);
+    fixture = TestBed.createComponent(AutoComplete);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

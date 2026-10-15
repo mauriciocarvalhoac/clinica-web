@@ -1,0 +1,17 @@
+<div class="position-relative">
+    <input [placeholder]="placeholder" [formControl]="buscaControl" autocomplete="off" type="text"
+        (focus)="abrirLista()" (blur)="aoSairDoCampo()" class="form-control" />
+
+    @if (listaAberta && filtrados.length > 0) {
+    <div class="list-group position-absolute w-100 shadow-sm mt-1 z-3" style="max-height: 220px; overflow-y: auto;">
+        @for (item of filtrados; track $index) {
+        <button type="button" (mousedown)="selecionar(item)" class="list-group-item list-group-item-action">
+            {{ item[field] }}
+            @if (field2 && item[field2]) {
+            <small class="text-muted"> - {{ item[field2] }}</small>
+            }
+        </button>
+        }
+    </div>
+    }
+</div>

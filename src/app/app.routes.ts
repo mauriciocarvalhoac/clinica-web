@@ -16,9 +16,10 @@ import { ConvenioInclusao } from './screens/convenio/convenio-inclusao/convenio-
 import { CadastrosAuxiliares } from './screens/cadastros-auxiliares/cadastros-auxiliares';
 import { DepartamentoInclusao } from './screens/cadastros-auxiliares/departamento/departamento-inclusao/departamento-inclusao';
 import { DepartamentoListagem } from './screens/cadastros-auxiliares/departamento/departamento-listagem/departamento-listagem';
-import { AgendamentoConfiguracao } from './screens/agendamento/agendamento-configuracao/agendamento-configuracao';
 import { AgendaListagem } from './screens/agenda/agenda-listagem/agenda-listagem';
 import { AgendaInclusao } from './screens/agenda/agenda-inclusao/agenda-inclusao';
+import { AgendamentoReserva } from './screens/agendamento/agendamento-reserva/agendamento-reserva';
+import { AgendamentoVisualizacao } from './screens/agendamento/agendamento-visualizacao/agendamento-visualizacao';
 
 export const routes: Routes = [
     { path: 'login', component: Login },
@@ -51,6 +52,8 @@ export const routes: Routes = [
             { path: 'agenda-listagem', component: AgendaListagem },
             { path: 'agenda-inclusao', component: AgendaInclusao },
             { path: 'agenda-inclusao/:id', component: AgendaInclusao },
+            { path: 'agendamento-reserva', component: AgendamentoReserva },
+            { path: 'agendamento-visualizacao', component: AgendamentoVisualizacao },
         ]
     },
 

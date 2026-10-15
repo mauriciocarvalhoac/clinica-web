@@ -1,0 +1,131 @@
+<div style="padding: 10px;">
+
+
+    <section class="formulario">
+        <form [formGroup]="formulario">
+            <header class="header-form d-flex justify-content-between">
+                <div>
+                    <span>Principal > Agendamentos > Realização</span>
+                    <h3>Realização de Agendamento</h3>
+                </div>
+                <div>
+                    <button (click)="salvar()" class="btn btn-sm btn-add w-100">
+                        <i class="fas fa-plus"></i> Salvar Agendamento</button>
+                </div>
+            </header>
+
+            <article class="inclusao">
+                <article>
+                    <h6>Dados do Paciente</h6>
+                    <div class="row">
+                        <div formGroupName="paciente" class="col">
+                            <label>Paciente:</label>
+                            <auto-complete id="campoBuscaPaciente" formControlName="id" field="nome" field2="cpf"
+                                placeholder="Digite o nome do Paciente..." [list]="listaPacientes" />
+                        </div>
+                        <div formGroupName="paciente" class="col-2">
+                            <label>Celular:</label>
+                            <input formControlName="celular" mask="(00) 00000-0000" placeholder="(00) 00000-0000"
+                                class="form-control" readonly>
+                        </div>
+                        <div formGroupName="paciente" class="col-2">
+                            <label>CPF:</label>
+                            <input formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00"
+                                class="form-control" readonly>
+                        </div>
+
+                        <div class="col-2">
+                            <label>Forma de Pagamento:</label>
+                            <select formControlName="formaPagamento" class="form-select">
+                                @for (item of enumFormaPagamento; track $index) {
+                                <option [value]="item.valor">{{ item.descricao }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="d-flex gap-4 col-2">
+                            @if (formulario.get('formaPagamento')?.value === 'C') {
+                            <div class="col">
+                                <label>Convênio:</label>
+                                <input placeholder="Convênio Saúde (Cat Prata)" class="form-control" disabled>
+                            </div>
+                            } @else {
+                            <div class="col">
+                                <label>Valor Consulta:</label>
+                                <input formControlName="valorConsulta" placeholder="R$ 150,00" class="form-control">
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </article>
+                <hr>
+                <article>
+                    <h6>Dados da Agenda</h6>
+                    <div class="row">
+                        <div class="col">
+                            <label>Especialidade:</label>
+                            <select class="form-select">
+                                <option>Neurologia</option>
+                                <option>Otorrinolaringologia</option>
+                                <option>Ortopedia Mão</option>
+                                <option>Ortopedia Pé</option>
+                                <option>Ortopedia Ombro</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <label>Modo de Atendimento:</label>
+                            <select class="form-select">
+                                <option>Presencial</option>
+                                <option>Teleconsulta</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <label>Tipo de Atendimento:</label>
+                            <select class="form-select">
+                                <option>Primeira Vez</option>
+                                <option>Atendimento Normal</option>
+                                <option>Retorno</option>
+                            </select>
+                        </div>
+
+                        <div class="col-2">
+                            <label>Data:</label>
+                            <input type="date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <label>Agendas disponíveis:</label>
+                        <div class="d-flex gap-5 p-1">
+                            <card-agenda></card-agenda>
+                            <card-agenda></card-agenda>
+                            <card-agenda></card-agenda>
+                        </div>
+                    </div>
+                </article>
+                <hr>
+            </article>
+        </form>
+    </section>
+    <!-- <div>
+        Campos para pesquisa:
+        <ul>
+            <li>Paciente</li>
+            <li>Plano do paciente ou Consulta Particular</li>
+        </ul>
+        <ul>
+            <li>Agenda</li>
+            <li>Especialidade</li>
+            <li>Calendário do agendamento</li>
+            <li>Plano e categoria</li>
+        </ul>
+    </div> -->
+
+    <!-- <div> A idéia nessa tela é:
+        <ol>
+            <li>quando o paciente e o plano do paciente for escolhido, aparecerão as agendas disponíveis
+                para a realização da consulta.
+            </li>
+            <li> Caso aparecam dois ou mais agendas ou médicos, </li>
+        </ol>
+    </div> -->
+
+</div>
