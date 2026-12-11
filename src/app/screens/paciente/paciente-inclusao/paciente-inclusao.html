@@ -55,7 +55,7 @@
                             <div class="row">
                                 <div class="col-3">
                                     <label>RG:</label>
-                                    <input formControlName="rg" maxlength="20" class="form-control">
+                                    <input formControlName="rg" maxlength="15" class="form-control">
                                 </div>
                                 <div class="col-3">
                                     <label>Data Nascimento*:</label>
@@ -99,6 +99,40 @@
                                     <input formControlName="telefone" mask="(00) 0000-0000 || (00) 00000-0000"
                                         placeholder="(00) 0000-0000" class="form-control">
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="inclusao">
+                    <h6>Dados de Convênio</h6>
+                    <div class="row">
+                        <div class="row">
+                            <div formGroupName="convenio" class="col-2">
+                                <label>Convênios:</label>
+                                <select formControlName="id" class="form-select">
+                                    <option>Selecione</option>
+                                    @for (item of listaConvenios; track $index) {
+                                    <option [value]="item.id" [label]="item.nomeFantasia"></option>
+                                    }
+                                </select>
+                            </div>
+                            <div formGroupName="plano" class="col-2">
+                                <label>Plano de Saúde:</label>
+                                <select formControlName="id" class="form-select">
+                                    @for (item of listaPlanos; track $index) {
+                                    <option [value]="item.id" [label]="item.descricao"></option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-2">
+                                <label>Validade:</label>
+                                <input formControlName="validadeCarteirinha" type="date" class="form-control">
+                            </div>
+                            <div class="col-3">
+                                <label>Carteirinha:</label>
+                                <input formControlName="numeroCarteirinha" placeholder="00000000000000" maxlength="15"
+                                    class="form-control">
                             </div>
                         </div>
                     </div>

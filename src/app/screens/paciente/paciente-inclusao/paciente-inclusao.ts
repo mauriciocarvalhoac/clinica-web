@@ -11,6 +11,7 @@ import { EnumEstados } from '../../../model/enum/enum-estado';
 import { EnumPais } from '../../../model/enum/enum-pais';
 import { MsgUtil } from '../../../shared/utilitario/msg.-util';
 import { CepService } from '../../../service/cep-service';
+import { ConvenioService } from '../../../service/convenio-service';
 
 @Component({
   selector: 'app-paciente-inclusao',
@@ -23,13 +24,18 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   serviceCep = inject(CepService);
+  serviceConvenio = inject(ConvenioService);
 
   enumGeneros = EnumGenero.values();
   enumEstados = EnumEstados.values();
   enumPais = EnumPais.values();
+  listaConvenios: any[] = [];
+  listaPlanos: any[] = [];
 
   constructor() {
     super();
+    this.listarConvenios();
+
   }
 
   ngOnInit(): void {
@@ -44,6 +50,16 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
       celular: [null, [Validators.required]],
       paisOrigem: [null],
       telefone: [null],
+
+      convenio: this.formBuilder.group({
+        id: [null],
+      }),
+      plano: this.formBuilder.group({
+        id: [null],
+      }),
+      validadeCarteirinha: [null],
+      numeroCarteirinha: [null],
+
       endereco: this.formBuilder.group({
         cep: [null],
         estado: [null],
@@ -62,7 +78,24 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
         this.isCRUD = CrudEnum.U.toString();
       });
     }
+    this.formulario.get("convenio")?.valueChanges.subscribe((id: any) => {
+      this.listaPlanos = [];
+      this.listaConvenios.forEach(c => {
+        if (id['id'] == c.id) {
+          this.listaPlanos = c.planos
+          console.log("PLANOS", JSON.stringify(this.listaPlanos))
+        }
 
+      });
+
+    });
+  }
+
+  listarConvenios() {
+    this.serviceConvenio.listar().subscribe((convenios: any[]) => {
+      this.listaConvenios = convenios;
+      console.log("Convenios", JSON.stringify(convenios))
+    });
   }
 
   salvar() {
