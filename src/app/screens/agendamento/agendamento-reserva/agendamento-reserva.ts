@@ -1,13 +1,15 @@
-import { Component, inject, Inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CardAgenda } from '../../../shared/components/card-agenda/card-agenda';
 import { AutoComplete } from '../../../shared/components/auto-complete/auto-complete';
 import { PacienteService } from '../../../service/paciente-service';
 import { AbstractComponent } from '../../abstract-component';
 import { ReactiveFormsModule } from '@angular/forms';
-import { NgxMaskDirective } from 'ngx-mask';
 import { AgendamentoService } from '../../../service/agendamento-service copy';
 import { Router } from '@angular/router';
 import { EnumFormaPagamento } from '../../../model/enum/enum-forma-pagamento';
+import { TelefonePipe } from '../../../shared/pipes/cpf-telefone';
+import { CpfPipe } from '../../../shared/pipes/cpf-pipe';
+import { NgxMaskDirective } from 'ngx-mask';
 
 @Component({
   selector: 'app-agendamento-reserva',

@@ -18,23 +18,23 @@
                 <article>
                     <h6>Dados do Paciente</h6>
                     <div class="row">
-                        <div formGroupName="paciente" class="col">
+                        <div formGroupName="paciente" class="col-4">
                             <label>Paciente:</label>
                             <auto-complete id="campoBuscaPaciente" formControlName="id" field="nome" field2="cpf"
                                 placeholder="Digite o nome do Paciente..." [list]="listaPacientes" />
                         </div>
-                        <div formGroupName="paciente" class="col-2">
+                        <div formGroupName="paciente" class="col">
                             <label>Celular:</label>
                             <input formControlName="celular" mask="(00) 00000-0000" placeholder="(00) 00000-0000"
                                 class="form-control" readonly>
                         </div>
-                        <div formGroupName="paciente" class="col-2">
+                        <div formGroupName="paciente" class="col">
                             <label>CPF:</label>
                             <input formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00"
                                 class="form-control" readonly>
                         </div>
 
-                        <div class="col-2">
+                        <div class="col">
                             <label>Forma de Pagamento:</label>
                             <select formControlName="formaPagamento" class="form-select">
                                 @for (item of enumFormaPagamento; track $index) {
@@ -42,7 +42,7 @@
                                 }
                             </select>
                         </div>
-                        <div class="d-flex gap-4 col-2">
+                        <div class="d-flex gap-4 col-3">
                             @if (formulario.get('formaPagamento')?.value === 'C') {
                             <div class="col">
                                 <label>Convênio:</label>
