@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { AbstractComponent, CrudEnum } from '../../abstract-component';
 import { PacienteService } from '../../../service/paciente-service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,7 +15,7 @@ import { ConvenioService } from '../../../service/convenio-service';
 
 @Component({
   selector: 'app-paciente-inclusao',
-  imports: [ReactiveFormsModule, RouterLink, CommonModule, NgxMaskDirective],
+  imports: [ReactiveFormsModule, RouterLink, CommonModule, NgxMaskDirective,],
   templateUrl: './paciente-inclusao.html',
   styleUrl: './paciente-inclusao.scss',
 })
@@ -29,13 +29,12 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
   enumGeneros = EnumGenero.values();
   enumEstados = EnumEstados.values();
   enumPais = EnumPais.values();
-  listaConvenios: any[] = [];
-  listaPlanos: any[] = [];
+  listaConvenios = signal<any[]>([])
+  listaPlanos = signal<any[]>([]);
 
   constructor() {
     super();
     this.listarConvenios();
-
   }
 
   ngOnInit(): void {
@@ -78,23 +77,29 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
         this.isCRUD = CrudEnum.U.toString();
       });
     }
-    this.formulario.get("convenio")?.valueChanges.subscribe((id: any) => {
-      this.listaPlanos = [];
-      this.listaConvenios.forEach(c => {
-        if (id['id'] == c.id) {
-          this.listaPlanos = c.planos
-          console.log("PLANOS", JSON.stringify(this.listaPlanos))
-        }
 
-      });
+    this.formulario.get("convenio")?.get("id")?.valueChanges.subscribe((id: any) => {
+
+      if (!id) {
+        this.formulario.get("plano")?.reset()
+        return;
+      }
+
+      this.buscarPlanosPorConvenio(id);
 
     });
   }
 
+  buscarPlanosPorConvenio(id: any) {
+    this.serviceConvenio.buscarPorId(id).subscribe((convenio: any) => {
+      this.listaPlanos.set(convenio.planos);
+    });
+  }
+
   listarConvenios() {
-    this.serviceConvenio.listar().subscribe((convenios: any[]) => {
-      this.listaConvenios = convenios;
-      console.log("Convenios", JSON.stringify(convenios))
+    this.serviceConvenio.listar().subscribe((convenios: any) => {
+      this.listaConvenios.set(convenios);
+      // console.log("Convenios", JSON.stringify(convenios))
     });
   }
 
@@ -105,8 +110,18 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
       return;
     }
 
+    const payload = this.formulario.getRawValue();
+
+    if (!payload.convenio.id) {
+      delete payload.convenio;
+    }
+
+    if (!payload.plano.id) {
+      delete payload.plano;
+    }
+
     if (!this.formulario.value.id) {
-      this.service.salvar(this.formulario.value).subscribe({
+      this.service.salvar(payload).subscribe({
         next: () => {
           this.router.navigate(['/paciente-listagem']);
           this.alert.alertInfo(MsgUtil.salvar_sucesso);
@@ -116,7 +131,7 @@ export class PacienteInclusao extends AbstractComponent implements OnInit {
         }
       });
     } else {
-      this.service.editar(this.formulario.value).subscribe({
+      this.service.editar(payload).subscribe({
         next: () => {
           this.router.navigate(['/paciente-listagem']);
           this.alert.alertInfo(MsgUtil.atualizar_sucesso);

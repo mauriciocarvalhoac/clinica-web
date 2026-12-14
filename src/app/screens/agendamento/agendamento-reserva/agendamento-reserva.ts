@@ -3,13 +3,15 @@ import { CardAgenda } from '../../../shared/components/card-agenda/card-agenda';
 import { AutoComplete } from '../../../shared/components/auto-complete/auto-complete';
 import { PacienteService } from '../../../service/paciente-service';
 import { AbstractComponent } from '../../abstract-component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AgendamentoService } from '../../../service/agendamento-service copy';
 import { Router } from '@angular/router';
 import { EnumFormaPagamento } from '../../../model/enum/enum-forma-pagamento';
 import { TelefonePipe } from '../../../shared/pipes/cpf-telefone';
 import { CpfPipe } from '../../../shared/pipes/cpf-pipe';
 import { NgxMaskDirective } from 'ngx-mask';
+import { EspecialidadeService } from '../../../service/especialidade-service';
+import { EnumModoAtendimento } from '../../../model/enum/enum-modo-atendimento';
 
 @Component({
   selector: 'app-agendamento-reserva',
@@ -21,33 +23,64 @@ import { NgxMaskDirective } from 'ngx-mask';
 export class AgendamentoReserva extends AbstractComponent implements OnInit {
   serviceAgendamento = inject(AgendamentoService);
   servicePaciente = inject(PacienteService);
+  serviceEspecialidade = inject(EspecialidadeService);
   router = inject(Router);
 
   listaPacientes: any[] = [];
+  listaEspecialdiade: any[] = [];
 
   enumFormaPagamento = EnumFormaPagamento.values();
+  enumModoAtendimento = EnumModoAtendimento.values();
+  formularioAux!: FormGroup;
 
   ngOnInit(): void {
     this.listarPacientes();
+    this.listarEspecialidades();
+    this.formularioAux = this.formBuilder.group({
+      celular: null,
+      cpf: null,
+      convenio: this.formBuilder.group({
+        id: null,
+        descricaoCompleta: null,
+      }),
+    })
+
     this.formulario = this.formBuilder.group({
       id: null,
       paciente: this.formBuilder.group({
         id: null,
-        celular: null,
-        cpf: null,
       }),
       formaPagamento: null,
+      convenio: this.formBuilder.group({
+        id: null,
+      }),
+      plano: this.formBuilder.group({
+        id: null,
+      }),
       valorConsulta: null,
+
+      especialidade: null,
+      modoAtendimento: null,
+      tipoAtendimento: null,
+      dataAtendimento: null,
+      horaAtendimento: null,
+      medico: null,
+
     });
 
-    this.formulario.get('paciente')?.get('celular')?.disable();
-    this.formulario.get('paciente')?.get('cpf')?.disable();
+    this.formularioAux.get('celular')?.disable();
+    this.formularioAux.get('cpf')?.disable();
+    this.formularioAux.get('convenio')?.get('descricaoCompleta')?.disable();
 
     this.formulario.get('paciente')?.get('id')?.valueChanges.subscribe((paciente) => {
       console.log('Paciente selecionado:', paciente);
-
       this.buscarInformacoesPaciente()
     });
+
+    this.formulario.get('formaPagamento')?.valueChanges.subscribe((formaPagamento: any) => {
+      // armazenar o ID do convenio e do plano
+      console.log("Forma", formaPagamento);
+    })
   }
 
   constructor() {
@@ -60,29 +93,72 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
     });
   }
 
+  listarEspecialidades() {
+    this.serviceEspecialidade.listar().subscribe((especialidades: any[]) => {
+      this.listaEspecialdiade = especialidades;
+    })
+  }
+
   buscarInformacoesPaciente() {
     const pacienteId = this.formulario.get('paciente')?.get('id')?.value;
+
     if (pacienteId) {
       this.servicePaciente.buscarPorId(pacienteId).subscribe((paciente: any) => {
-        // this.formulario.patchValue({
-        //   paciente: {
-        //     id: paciente.id,
-        //     cpf: paciente.cpf,
-        //     celular: paciente.celular,
-        //   },
-        // });
+        console.log("Informações do paciente", JSON.stringify(paciente))
+
+        this.formularioAux.patchValue({
+          cpf: paciente?.cpf || '',
+          celular: paciente?.celular || '',
+          convenio: {
+            id: paciente?.convenio?.id,
+            descricaoCompleta: (paciente?.convenio?.nomeFantasia + " - " + paciente?.plano?.descricao) || '',
+          },
+          plano: {
+            id: paciente?.plano?.id,
+          }
+        });
+
+        this.formulario.patchValue({
+          convenio: {
+            id: paciente?.convenio?.id,
+          },
+          plano: {
+            id: paciente?.plano?.id,
+          }
+        });
+
+        // this.formulario.get('paciente')?.get('cpf')?.setValue(paciente?.cpf || '');
+        // this.formulario.get('paciente')?.get('celular')?.setValue(paciente?.celular || '');
 
 
-        this.formulario.get('paciente')?.get('cpf')?.setValue(paciente?.cpf || '');
-        this.formulario.get('paciente')?.get('celular')?.setValue(paciente?.celular || '');
+        // if (this.formulario.get('paciente')?.get('convenio')?.get('id')?.value) {
+        //   console.log("Forma de pagamento Convenio")
+        //   this.formulario.get('formaPagamento')?.setValue("C");
+        //   this.formulario.get('paciente')?.get('convenio')?.get('descricaoCompleta')?.setValue(paciente?.convenio?.nomeFantasia + " - " + paciente?.plano?.descricao || '');
+        // } else {
+        //   console.log("Forma de pagamento Particular")
+        //   this.formulario.get('formaPagamento')?.setValue("P");
+        // }
       });
     }
   }
 
   salvar() {
-    console.log("Agendamento", JSON.stringify(this.formulario.value));
+    const payload = this.formulario.getRawValue();
 
-    this.serviceAgendamento.salvar(this.formulario.value).subscribe({
+    if (payload.formaPagamento === 'C') {
+      console.log("Convenio");
+      delete payload.valorConsulta;
+    }
+    if (payload.formaPagamento === 'P') {
+      console.log("Particular");
+      delete payload.convenio;
+      delete payload.plano;
+    }
+
+    // console.log("Agendamento", JSON.stringify(payload));
+
+    this.serviceAgendamento.salvar(payload).subscribe({
       next: () => {
         this.alert.alertInfo("Agendamento realizado com sucesso!");
         // this.router.navigate(['/agendamento']);

@@ -23,12 +23,12 @@
                             <auto-complete id="campoBuscaPaciente" formControlName="id" field="nome" field2="cpf"
                                 placeholder="Digite o nome do Paciente..." [list]="listaPacientes" />
                         </div>
-                        <div formGroupName="paciente" class="col">
+                        <div [formGroup]="formularioAux" class="col">
                             <label>Celular:</label>
                             <input formControlName="celular" mask="(00) 00000-0000" placeholder="(00) 00000-0000"
                                 class="form-control" readonly>
                         </div>
-                        <div formGroupName="paciente" class="col">
+                        <div [formGroup]="formularioAux" class="col">
                             <label>CPF:</label>
                             <input formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00"
                                 class="form-control" readonly>
@@ -37,18 +37,22 @@
                         <div class="col">
                             <label>Forma de Pagamento:</label>
                             <select formControlName="formaPagamento" class="form-select">
+                                <option [ngValue]="null">Selecione</option>
                                 @for (item of enumFormaPagamento; track $index) {
                                 <option [value]="item.valor">{{ item.descricao }}</option>
                                 }
                             </select>
                         </div>
                         <div class="d-flex gap-4 col-3">
-                            @if (formulario.get('formaPagamento')?.value === 'C') {
-                            <div class="col">
-                                <label>Convênio:</label>
-                                <input placeholder="Convênio Saúde (Cat Prata)" class="form-control" disabled>
+                            @if ( formulario.get('formaPagamento')?.value == 'C' ) {
+                            <div [formGroup]="formularioAux">
+                                <div formGroupName="convenio" class="col">
+                                    <label>Convênio:</label>
+                                    <input formControlName="descricaoCompleta" class="form-control">
+                                </div>
                             </div>
-                            } @else {
+                            }
+                            @if ( formulario.get('formaPagamento')?.value == 'P' ) {
                             <div class="col">
                                 <label>Valor Consulta:</label>
                                 <input formControlName="valorConsulta" placeholder="R$ 150,00" class="form-control">
@@ -64,18 +68,20 @@
                         <div class="col">
                             <label>Especialidade:</label>
                             <select class="form-select">
-                                <option>Neurologia</option>
-                                <option>Otorrinolaringologia</option>
-                                <option>Ortopedia Mão</option>
-                                <option>Ortopedia Pé</option>
-                                <option>Ortopedia Ombro</option>
+                                @for (item of listaEspecialdiade; track $index) {
+                                <option [value]="item.id" [label]="item.descricao"></option>
+                                }
                             </select>
+                        </div>
+                        <div class="col-2">
+                            <label>Data:</label>
+                            <input type="date" class="form-control">
                         </div>
                         <div class="col-2">
                             <label>Modo de Atendimento:</label>
                             <select class="form-select">
-                                <option>Presencial</option>
-                                <option>Teleconsulta</option>
+                                @for (item of enumModoAtendimento; track $index) {
+                                <option [value]="item.valor" [label]="item.descricao"></option> }
                             </select>
                         </div>
                         <div class="col-2">
@@ -85,11 +91,6 @@
                                 <option>Atendimento Normal</option>
                                 <option>Retorno</option>
                             </select>
-                        </div>
-
-                        <div class="col-2">
-                            <label>Data:</label>
-                            <input type="date" class="form-control">
                         </div>
                     </div>
                     <div class="col">

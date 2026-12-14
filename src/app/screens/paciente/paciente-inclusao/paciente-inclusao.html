@@ -111,8 +111,8 @@
                             <div formGroupName="convenio" class="col-2">
                                 <label>Convênios:</label>
                                 <select formControlName="id" class="form-select">
-                                    <option>Selecione</option>
-                                    @for (item of listaConvenios; track $index) {
+                                    <option [ngValue]="null">Selecione</option>
+                                    @for (item of listaConvenios(); track $index) {
                                     <option [value]="item.id" [label]="item.nomeFantasia"></option>
                                     }
                                 </select>
@@ -120,7 +120,8 @@
                             <div formGroupName="plano" class="col-2">
                                 <label>Plano de Saúde:</label>
                                 <select formControlName="id" class="form-select">
-                                    @for (item of listaPlanos; track $index) {
+                                    <option [ngValue]="null">Selecione</option>
+                                    @for (item of listaPlanos(); track $index) {
                                     <option [value]="item.id" [label]="item.descricao"></option>
                                     }
                                 </select>
