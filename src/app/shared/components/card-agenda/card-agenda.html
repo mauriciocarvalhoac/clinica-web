@@ -1,12 +1,13 @@
 <div class="card-agenda">
     <div class="card-header">
-        <img src="./images/fotos/00000000000.png" height="70px">
+        <img [src]="!dado()?.funcionario?.cpf ? './images/fotos/'+dado()?.funcionario?.cpf+'.png':  './images/fotos/00000000000.png'"
+            height="70px">
     </div>
 
     <div class="card-body">
-        <h6 class="card-title">Dr. Fulano de Tal</h6>
-        <span class="card-text">Especialidade Geral</span>
-        <span class="card-text">CRM: 00000</span>
+        <h6 class="card-title"> {{ dado().funcionario.nome }}</h6>
+        <span class="card-text">{{ dado()?.especialidade?.descricao }}</span>
+        <span class="card-text">CRM: {{ dado()?.funcionario?.medico?.crm }}</span>
     </div>
     <hr class="separator">
     <div class="card-horarios">

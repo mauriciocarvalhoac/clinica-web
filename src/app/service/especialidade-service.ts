@@ -28,6 +28,8 @@ export class EspecialidadeService extends AbstractService {
         return this.http.get<any>(`${this.url}/ativas`);
     }
 
-  
+    buscarEspecialidadeWithMedicos(id: any): Observable<any> {
+        return this.http.get<any>(`${this.url}/${id}/medicos`);
+    }
 
 }

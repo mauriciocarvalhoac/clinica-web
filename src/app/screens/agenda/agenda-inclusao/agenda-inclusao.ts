@@ -130,8 +130,8 @@ export class AgendaInclusao extends AbstractComponent implements OnInit {
       });
 
       this.valueChangesModalidadeConvenio();
-      this.valueChangesChooseProfissionalMedico();
     }
+    this.valueChangesChooseProfissionalMedico();
   }
 
   valueChangesChooseProfissionalMedico() {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, Signal, signal } from '@angular/core';
 import { CardAgenda } from '../../../shared/components/card-agenda/card-agenda';
 import { AutoComplete } from '../../../shared/components/auto-complete/auto-complete';
 import { PacienteService } from '../../../service/paciente-service';
@@ -12,6 +12,8 @@ import { CpfPipe } from '../../../shared/pipes/cpf-pipe';
 import { NgxMaskDirective } from 'ngx-mask';
 import { EspecialidadeService } from '../../../service/especialidade-service';
 import { EnumModoAtendimento } from '../../../model/enum/enum-modo-atendimento';
+import { AgendaService } from '../../../service/agenda-service';
+import { EnumTipoAtendimento } from '../../../model/enum/enum-tipo-atendimento';
 
 @Component({
   selector: 'app-agendamento-reserva',
@@ -24,14 +26,22 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
   serviceAgendamento = inject(AgendamentoService);
   servicePaciente = inject(PacienteService);
   serviceEspecialidade = inject(EspecialidadeService);
+  serviceAgenda = inject(AgendaService);
+
   router = inject(Router);
 
   listaPacientes: any[] = [];
-  listaEspecialdiade: any[] = [];
+  listaEspecialdiade = signal<any[]>([]);
+  listaAgendas = signal<any[]>([]);
 
   enumFormaPagamento = EnumFormaPagamento.values();
   enumModoAtendimento = EnumModoAtendimento.values();
+  enumTipoAtendimento = EnumTipoAtendimento.values();
   formularioAux!: FormGroup;
+
+  constructor() {
+    super();
+  }
 
   ngOnInit(): void {
     this.listarPacientes();
@@ -59,10 +69,12 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
       }),
       valorConsulta: null,
 
-      especialidade: null,
+      especialidade: this.formBuilder.group({
+        id: null,
+      }),
+      dataAtendimento: null,
       modoAtendimento: null,
       tipoAtendimento: null,
-      dataAtendimento: null,
       horaAtendimento: null,
       medico: null,
 
@@ -72,19 +84,24 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
     this.formularioAux.get('cpf')?.disable();
     this.formularioAux.get('convenio')?.get('descricaoCompleta')?.disable();
 
-    this.formulario.get('paciente')?.get('id')?.valueChanges.subscribe((paciente) => {
-      console.log('Paciente selecionado:', paciente);
-      this.buscarInformacoesPaciente()
-    });
-
-    this.formulario.get('formaPagamento')?.valueChanges.subscribe((formaPagamento: any) => {
-      // armazenar o ID do convenio e do plano
-      console.log("Forma", formaPagamento);
-    })
+    this.valueChangesBuscarInformacoesDoPaciente();
+    this.valueChangesBuscarAgendasByEspecialidade();
   }
 
-  constructor() {
-    super();
+  valueChangesBuscarInformacoesDoPaciente() {
+    this.formulario.get('paciente')?.get('id')?.valueChanges.subscribe((paciente) => {
+      if (paciente)
+        this.buscarInformacoesPaciente()
+    });
+  }
+
+  valueChangesBuscarAgendasByEspecialidade() {
+    this.formulario.get('especialidade')?.get('id')?.valueChanges.subscribe((id: any) => {
+      if (id)
+        this.serviceAgenda.buscarAgendasByEspecialidadeId(id).subscribe((obj: any) => {
+          this.listaAgendas.set(obj);
+        });
+    });
   }
 
   listarPacientes() {
@@ -95,7 +112,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
 
   listarEspecialidades() {
     this.serviceEspecialidade.listar().subscribe((especialidades: any[]) => {
-      this.listaEspecialdiade = especialidades;
+      this.listaEspecialdiade.set(especialidades);
     })
   }
 
@@ -104,7 +121,6 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
 
     if (pacienteId) {
       this.servicePaciente.buscarPorId(pacienteId).subscribe((paciente: any) => {
-        console.log("Informações do paciente", JSON.stringify(paciente))
 
         this.formularioAux.patchValue({
           cpf: paciente?.cpf || '',
@@ -119,6 +135,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
         });
 
         this.formulario.patchValue({
+          formaPagamento: paciente?.convenio ? "C" : "P",
           convenio: {
             id: paciente?.convenio?.id,
           },

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input, Input } from '@angular/core';
 
 @Component({
   selector: 'card-agenda',
@@ -7,4 +7,9 @@ import { Component } from '@angular/core';
   templateUrl: './card-agenda.html',
   styleUrl: './card-agenda.scss',
 })
-export class CardAgenda { }
+export class CardAgenda {
+
+  // dados = input.required<any>();
+  dado = input<any>();
+  // @Input("dado") dado  !: any;
+}
