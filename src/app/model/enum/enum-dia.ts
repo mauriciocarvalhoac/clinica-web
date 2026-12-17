@@ -2,13 +2,13 @@ export class EnumDia {
 
     static values(): any[] {
         return [
-            { sigla: "DOM", descricao: "Domingo" },
-            { sigla: "SEG", descricao: "Segunda" },
-            { sigla: "TER", descricao: "Terça" },
-            { sigla: "QUA", descricao: "Quarta" },
-            { sigla: "QUI", descricao: "Quinta" },
-            { sigla: "SEX", descricao: "Sexta" },
-            { sigla: "SAB", descricao: "Sábado" },
+            { indice: 0, sigla: "MONDAY", descricao: "Segunda" },
+            { indice: 1, sigla: "TUESDAY", descricao: "Terça" },
+            { indice: 2, sigla: "WEDNESDAY", descricao: "Quarta" },
+            { indice: 3, sigla: "THURSDAY", descricao: "Quinta" },
+            { indice: 4, sigla: "FRIDAY", descricao: "Sexta" },
+            { indice: 5, sigla: "SATURDAY", descricao: "Sábado" },
+            { indice: 6, sigla: "SUNDAY", descricao: "Domingo" },
         ]
     }
 
@@ -19,5 +19,15 @@ export class EnumDia {
             }
         }
         return "";
+    }
+
+    static getSigla(indice: any) {
+        for (let d of this.values()) {
+            if (d.indice === indice) {
+                console.log("Dia do input", d.sigla);
+                return d.sigla;
+            }
+        }
+        return null;
     }
 }

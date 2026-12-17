@@ -16,7 +16,7 @@
 
             <article class="inclusao">
                 <article>
-                    <h6>Dados do Paciente</h6>
+                    <h6>Dados do Paciente <i class="fa fa-search"></i></h6>
                     <div class="row">
                         <div formGroupName="paciente" class="col-4">
                             <label>Paciente:</label>
@@ -63,11 +63,12 @@
                 </article>
                 <hr>
                 <article>
-                    <h6>Dados da Agenda</h6>
+                    <h6>Dados da Agenda <i class="fa fa-search"></i></h6>
                     <div class="row">
                         <div formGroupName="especialidade" class="col">
                             <label>Especialidade:</label>
                             <select formControlName="id" class="form-select">
+                                <option [ngValue]="null">Selecione</option>
                                 @for (item of listaEspecialdiade(); track $index) {
                                 <option [value]="item.id" [label]="item.descricao"></option>
                                 }
@@ -80,31 +81,65 @@
                         <div class="col-2">
                             <label>Modo de Atendimento:</label>
                             <select formControlName="modoAtendimento" class="form-select">
+                                <option [ngValue]="null">Selecione</option>
                                 @for (item of enumModoAtendimento; track $index) {
-                                <option [value]="item.valor" [label]="item.descricao"></option> }
+                                <option [value]="item.valor" [label]="item.descricao"></option>
+                                }
                             </select>
                         </div>
+
+                    </div>
+                    <div class="col">
+                        <div formGroupName="agenda" class="col-4">
+                            <label>Agenda:</label>
+                            <select formControlName="id" class="form-select">
+                                <option [ngValue]="null">Selecione</option>
+                                @for (item of listaAgendas(); track $index) {
+                                <option [value]="item.id" [label]="item.descricao"></option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="col-4">
+                            <label>Horários:</label>
+                            <div>
+                                <!-- @for (control of listaAgendas(); track $index) { -->
+                                <div class="form-check form-check-inline">
+                                    <input id="btn-check-outlined-{control.get('id')?.value}" type="checkbox"
+                                        autocomplete="off" class="btn-check">
+                                    <label for="btn-check-outlined-{control.get('id')?.value}"
+                                        class="btn btn-sm btn-outline-primary">
+                                        08:30
+                                    </label>
+                                </div>
+
+                                <!-- } -->
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <hr>
+                <article>
+                    <h6>Observações</h6>
+                    <div class="row">
                         <div class="col-2">
                             <label>Tipo de Atendimento:</label>
                             <select formControlName="tipoAtendimento" class="form-select">
+                                <option [ngValue]="null">Selecione</option>
                                 @for (item of enumTipoAtendimento; track $index) {
                                 <option [value]="item.valor" [label]="item.descricao"></option>
                                 }
                             </select>
                         </div>
                     </div>
-                    <div class="col">
-                        <label>Agendas disponíveis:</label>
-                        <div>
-                            <div class="d-flex gap-5 p-1">
-                                @for (item of listaAgendas(); track $index) {
-                                <card-agenda [dado]="item"></card-agenda>
-                                }
-                            </div>
+                    <div class="row">
+                        <div class="col">
+                            <label>Observação:</label>
+                            <textarea class="form-control"></textarea>
                         </div>
                     </div>
                 </article>
-                <hr>
             </article>
         </form>
     </section>

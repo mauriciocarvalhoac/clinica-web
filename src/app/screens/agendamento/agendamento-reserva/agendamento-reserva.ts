@@ -14,10 +14,11 @@ import { EspecialidadeService } from '../../../service/especialidade-service';
 import { EnumModoAtendimento } from '../../../model/enum/enum-modo-atendimento';
 import { AgendaService } from '../../../service/agenda-service';
 import { EnumTipoAtendimento } from '../../../model/enum/enum-tipo-atendimento';
+import { EnumDia } from '../../../model/enum/enum-dia';
 
 @Component({
   selector: 'app-agendamento-reserva',
-  imports: [ReactiveFormsModule, CardAgenda, AutoComplete, NgxMaskDirective],
+  imports: [ReactiveFormsModule, AutoComplete, NgxMaskDirective],
   standalone: true,
   templateUrl: './agendamento-reserva.html',
   styleUrl: './agendamento-reserva.scss',
@@ -53,6 +54,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
         id: null,
         descricaoCompleta: null,
       }),
+      diaDaSemana: null
     })
 
     this.formulario = this.formBuilder.group({
@@ -68,13 +70,15 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
         id: null,
       }),
       valorConsulta: null,
-
       especialidade: this.formBuilder.group({
         id: null,
       }),
       dataAtendimento: null,
       modoAtendimento: null,
       tipoAtendimento: null,
+      agenda: this.formBuilder.group({
+        id: null,
+      }),
       horaAtendimento: null,
       medico: null,
 
@@ -86,6 +90,8 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
 
     this.valueChangesBuscarInformacoesDoPaciente();
     this.valueChangesBuscarAgendasByEspecialidade();
+    this.valueChangesDiaAtendimento();
+    this.valueChangesAgenda();
   }
 
   valueChangesBuscarInformacoesDoPaciente() {
@@ -95,12 +101,53 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
     });
   }
 
+  valueChangesDiaAtendimento() {
+    this.formulario.get('dataAtendimento')?.valueChanges.subscribe((data) => {
+      // this.formularioAux.get('diaDaSemana')?.setValue(EnumDia.getSigla(new Date(data).getDay()));
+      // console.log("Date:", this.formularioAux.get('diaDaSemana')?.value)
+      this.buscarHorariosByAgendaAndDataAndEspecialidade();
+    })
+  }
+
   valueChangesBuscarAgendasByEspecialidade() {
     this.formulario.get('especialidade')?.get('id')?.valueChanges.subscribe((id: any) => {
       if (id)
         this.serviceAgenda.buscarAgendasByEspecialidadeId(id).subscribe((obj: any) => {
           this.listaAgendas.set(obj);
         });
+    });
+  }
+
+  valueChangesAgenda() {
+    //buscar os hoarios da agenda 
+    this.formulario.get('agenda')?.get('id')?.valueChanges.subscribe((id) => {
+      console.log('Agenda ID', id);
+
+      this.buscarHorariosByAgendaAndDataAndEspecialidade();
+    });
+  }
+
+  buscarHorariosByAgendaAndDataAndEspecialidade() {
+    const agendaID = this.formulario.get('agenda')?.get('id')?.value;
+    const especialidadeID = this.formulario.get('especialidade')?.get('id')?.value;
+    const dataAtendimento = this.formulario.get('dataAtendimento')?.value
+
+    if (!agendaID) {
+      this.alert.alertWarning("Agenda é um campo obrigatório");
+      return;
+    }
+    if (!especialidadeID) {
+      this.alert.alertWarning("Especialidade é um campo obrigatório");
+      return;
+    }
+    if (!dataAtendimento) {
+      this.alert.alertWarning("Data Atendimento é um campo obrigatório");
+      return;
+    }
+
+    console.log("PASSOU");
+    this.serviceAgenda.buscarHorariosByAgendaAndDataAndEspecialidade(agendaID, dataAtendimento, especialidadeID).subscribe((horarios) => {
+      console.log("Horarios", horarios);
     });
   }
 
