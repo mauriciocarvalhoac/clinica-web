@@ -15,6 +15,8 @@ import { EnumModoAtendimento } from '../../../model/enum/enum-modo-atendimento';
 import { AgendaService } from '../../../service/agenda-service';
 import { EnumTipoAtendimento } from '../../../model/enum/enum-tipo-atendimento';
 import { EnumDia } from '../../../model/enum/enum-dia';
+import { FuncionarioService } from '../../../service/funcionario-service';
+import { disabled } from '@angular/forms/signals';
 
 @Component({
   selector: 'app-agendamento-reserva',
@@ -28,6 +30,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
   servicePaciente = inject(PacienteService);
   serviceEspecialidade = inject(EspecialidadeService);
   serviceAgenda = inject(AgendaService);
+  serviceFuncionario = inject(FuncionarioService);
 
   router = inject(Router);
 
@@ -35,6 +38,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
   listaEspecialdiade = signal<any[]>([]);
   listaAgendas = signal<any[]>([]);
   listaHorarios = signal<any[]>([]);
+  listaMedicos = signal<any[]>([]);
 
   enumFormaPagamento = EnumFormaPagamento.values();
   enumModoAtendimento = EnumModoAtendimento.values();
@@ -48,6 +52,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
   ngOnInit(): void {
     this.listarPacientes();
     this.listarEspecialidades();
+    this.listarMedicos();
     this.formularioAux = this.formBuilder.group({
       celular: null,
       cpf: null,
@@ -80,14 +85,18 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
       agenda: this.formBuilder.group({
         id: null,
       }),
+      medico: this.formBuilder.group({
+        id: null,
+        nome: null,
+      }),
       horaAtendimentoIni: null,
-      medico: null,
       observacao: null,
     });
 
     this.formularioAux.get('celular')?.disable();
     this.formularioAux.get('cpf')?.disable();
     this.formularioAux.get('convenio')?.get('descricaoCompleta')?.disable();
+    this.formulario.get('medico')?.get('nome')?.disable();
 
     this.valueChangesBuscarInformacoesDoPaciente();
     this.valueChangesBuscarAgendasByEspecialidade();
@@ -122,9 +131,20 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
   valueChangesAgenda() {
     //buscar os hoarios da agenda 
     this.formulario.get('agenda')?.get('id')?.valueChanges.subscribe((id) => {
-      console.log('Agenda ID', id);
-
       this.buscarHorariosByAgendaAndDataAndEspecialidade();
+
+      this.buscarInformacoesDoMedico(id);
+    });
+  }
+
+  buscarInformacoesDoMedico(id: any) {
+    this.serviceAgenda.buscarPorId(id).subscribe((obj) => {
+      this.formulario.patchValue({
+        medico: {
+          id: obj?.funcionario?.id,
+          nome: obj?.funcionario?.nome,
+        }
+      });
     });
   }
 
@@ -159,6 +179,11 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
     });
   }
 
+  listarMedicos() {
+    this.serviceFuncionario.listarMedicos().subscribe((medicos: any[]) => {
+      this.listaMedicos.set(medicos);
+    })
+  }
   listarEspecialidades() {
     this.serviceEspecialidade.listar().subscribe((especialidades: any[]) => {
       this.listaEspecialdiade.set(especialidades);

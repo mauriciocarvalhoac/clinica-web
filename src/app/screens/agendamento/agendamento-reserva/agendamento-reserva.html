@@ -89,7 +89,7 @@
                         </div>
 
                     </div>
-                    <div class="col">
+                    <div class="row">
                         <div formGroupName="agenda" class="col-4">
                             <label>Agenda:</label>
                             <select formControlName="id" class="form-select">
@@ -98,6 +98,10 @@
                                 <option [value]="item.id" [label]="item.descricao"></option>
                                 }
                             </select>
+                        </div>
+                        <div formGroupName="medico" class="col-4">
+                            <label>Medico:</label>
+                            <input formControlName="nome" class="form-control">
                         </div>
                     </div>
                     <div class="col-12">
