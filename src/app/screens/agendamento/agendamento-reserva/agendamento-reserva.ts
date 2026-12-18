@@ -34,6 +34,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
   listaPacientes: any[] = [];
   listaEspecialdiade = signal<any[]>([]);
   listaAgendas = signal<any[]>([]);
+  listaHorarios = signal<any[]>([]);
 
   enumFormaPagamento = EnumFormaPagamento.values();
   enumModoAtendimento = EnumModoAtendimento.values();
@@ -79,9 +80,9 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
       agenda: this.formBuilder.group({
         id: null,
       }),
-      horaAtendimento: null,
+      horaAtendimentoIni: null,
       medico: null,
-
+      observacao: null,
     });
 
     this.formularioAux.get('celular')?.disable();
@@ -148,6 +149,7 @@ export class AgendamentoReserva extends AbstractComponent implements OnInit {
     console.log("PASSOU");
     this.serviceAgenda.buscarHorariosByAgendaAndDataAndEspecialidade(agendaID, dataAtendimento, especialidadeID).subscribe((horarios) => {
       console.log("Horarios", horarios);
+      this.listaHorarios.set(horarios);
     });
   }
 

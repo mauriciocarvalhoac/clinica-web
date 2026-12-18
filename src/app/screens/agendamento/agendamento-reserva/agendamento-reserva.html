@@ -100,22 +100,20 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col">
-                        <div class="col-4">
-                            <label>Horários:</label>
-                            <div>
-                                <!-- @for (control of listaAgendas(); track $index) { -->
-                                <div class="form-check form-check-inline">
-                                    <input id="btn-check-outlined-{control.get('id')?.value}" type="checkbox"
-                                        autocomplete="off" class="btn-check">
-                                    <label for="btn-check-outlined-{control.get('id')?.value}"
-                                        class="btn btn-sm btn-outline-primary">
-                                        08:30
-                                    </label>
-                                </div>
+                    <div class="col-12">
+                        <label>Horários disponíveis:</label>
 
-                                <!-- } -->
+                        <div class="row row-cols-3 row-cols-sm-6 row-cols-md-6 g-2">
+                            @for (control of listaHorarios(); track control;let i = $index) {
+                            <div class="form-check form-check-inline gap-2">
+                                <input [id]="'slot-'+i" type="radio" formControlName="horaAtendimentoIni"
+                                    [attr.disabled]="!control?.disponivel ? true : null" class="btn-check"
+                                    [value]="control.hora" autocomplete="off">
+                                <label class="btn w-100" [class.btn-outline-primary]="control.disponivel"
+                                    [class.btn-outline-secondary]="!control.disponivel"
+                                    [for]="'slot-'+i">{{control?.hora}}</label>
                             </div>
+                            }
                         </div>
                     </div>
                 </article>
@@ -136,7 +134,7 @@
                     <div class="row">
                         <div class="col">
                             <label>Observação:</label>
-                            <textarea class="form-control"></textarea>
+                            <textarea formControlName="observacao" class="form-control"></textarea>
                         </div>
                     </div>
                 </article>
